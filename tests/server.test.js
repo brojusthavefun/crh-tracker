@@ -103,3 +103,37 @@ test('parseTrainListEntry handles plain train codes without route suffix', () =>
         type: 'D',
     });
 });
+
+test('parseTrainListEntry trims whitespace in code and blank station names', () => {
+    const entry = parseTrainListEntry(
+        {
+            station_train_code: '  g1( 北京南 - 上海 )  ',
+            train_no: '24000000G10I',
+            from_station_telecode: 'VNP',
+            to_station_telecode: 'SHH',
+            from_station_name: '   ',
+            to_station_name: '',
+        },
+        'G'
+    );
+
+    assert.equal(entry.trainNo, 'G1');
+    assert.equal(entry.fromName, '北京南');
+    assert.equal(entry.toName, '上海');
+});
+
+test('parseTrainListEntry returns empty trainNo and falls back to telecode when code is missing', () => {
+    const entry = parseTrainListEntry(
+        {
+            station_train_code: '   ',
+            train_no: '000',
+            from_station_telecode: 'VNP',
+            to_station_telecode: 'SHH',
+        },
+        'G'
+    );
+
+    assert.equal(entry.trainNo, '');
+    assert.equal(entry.fromName, 'VNP');
+    assert.equal(entry.toName, 'SHH');
+});

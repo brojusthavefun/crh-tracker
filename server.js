@@ -62,8 +62,10 @@ function parseTrainListEntry(train, type) {
     const match = rawCode.match(/^([A-Z0-9]+)\(([^-]+)-([^)]+)\)$/i);
 
     const trainNo = match ? match[1].toUpperCase() : rawCode.toUpperCase();
-    const fromName = train.from_station_name || (match ? match[2].trim() : '') || train.from_station_telecode;
-    const toName = train.to_station_name || (match ? match[3].trim() : '') || train.to_station_telecode;
+    const fromStation = String(train.from_station_name || '').trim();
+    const toStation = String(train.to_station_name || '').trim();
+    const fromName = fromStation || (match ? match[2].trim() : '') || train.from_station_telecode;
+    const toName = toStation || (match ? match[3].trim() : '') || train.to_station_telecode;
 
     return {
         trainNo,
@@ -114,7 +116,7 @@ async function loadTrainList(date) {
     for (const [type, trains] of Object.entries(trainTypes)) {
         for (const t of trains) {
             const entry = parseTrainListEntry(t, type);
-            cache[entry.trainNo] = entry;
+            if (entry.trainNo) cache[entry.trainNo] = entry;
         }
     }
 
