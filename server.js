@@ -57,6 +57,25 @@ async function loadStations() {
     return stationMap;
 }
 
+function parseTrainListEntry(train, type) {
+    const rawCode = String(train.station_train_code || '').trim();
+    const match = rawCode.match(/^([A-Z0-9]+)\(([^-]+)-([^)]+)\)$/i);
+
+    const trainNo = match ? match[1].toUpperCase() : rawCode.toUpperCase();
+    const fromName = train.from_station_name || (match ? match[2].trim() : '') || train.from_station_telecode;
+    const toName = train.to_station_name || (match ? match[3].trim() : '') || train.to_station_telecode;
+
+    return {
+        trainNo,
+        internalNo: train.train_no,
+        fromCode: train.from_station_telecode,
+        toCode: train.to_station_telecode,
+        fromName,
+        toName,
+        type,
+    };
+}
+
 // ─── 2. 加载车次列表 ───────────────────────────────────────────────────────
 async function loadTrainList(date) {
     if (trainListDateLoaded === date && Object.keys(trainListCache).length > 0) {
@@ -94,15 +113,8 @@ async function loadTrainList(date) {
 
     for (const [type, trains] of Object.entries(trainTypes)) {
         for (const t of trains) {
-            cache[t.station_train_code] = {
-                trainNo: t.station_train_code,
-                internalNo: t.train_no,
-                fromCode: t.from_station_telecode,
-                toCode: t.to_station_telecode,
-                fromName: t.from_station_name || t.from_station_telecode,
-                toName: t.to_station_name || t.to_station_telecode,
-                type,
-            };
+            const entry = parseTrainListEntry(t, type);
+            cache[entry.trainNo] = entry;
         }
     }
 
@@ -366,6 +378,7 @@ if (require.main === module) {
 
 module.exports = {
     app,
+    parseTrainListEntry,
     formatStops,
     calcDuration,
     guessType,
