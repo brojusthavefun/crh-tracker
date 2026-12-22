@@ -1,0 +1,54 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const { calcDuration, guessType, formatStops } = require('../server');
+
+test('calcDuration calculates same-day duration', () => {
+    assert.equal(calcDuration('09:00', '13:48'), '4小时48分');
+});
+
+test('calcDuration omits minutes when duration is an exact hour', () => {
+    assert.equal(calcDuration('09:00', '11:00'), '2小时');
+});
+
+test('calcDuration handles cross-midnight arrival', () => {
+    assert.equal(calcDuration('23:10', '01:25'), '2小时15分');
+});
+
+test('guessType identifies common train prefixes', () => {
+    assert.equal(guessType('G1'), 'G');
+    assert.equal(guessType('D301'), 'D');
+    assert.equal(guessType('C101'), 'C');
+    assert.equal(guessType('Z1'), 'Z');
+    assert.equal(guessType('T109'), 'T');
+    assert.equal(guessType('K100'), 'K');
+});
+
+test('formatStops normalizes 12306 stop fields', () => {
+    const raw = [
+        {
+            station_name: '北京南',
+            arrive_time: '----',
+            start_time: '09:00',
+            stopover_time: '----',
+        },
+        {
+            station_name: '济南西',
+            arrive_time: '10:25',
+            start_time: '10:28',
+            stopover_time: '3',
+        },
+        {
+            station_name: '上海虹桥',
+            arrive_time: '13:48',
+            start_time: '---',
+            stopover_time: '',
+        },
+    ];
+
+    assert.deepEqual(formatStops(raw), [
+        { station: '北京南', arrival: '--', departure: '09:00', stopDuration: '' },
+        { station: '济南西', arrival: '10:25', departure: '10:28', stopDuration: '3分' },
+        { station: '上海虹桥', arrival: '13:48', departure: '--', stopDuration: '' },
+    ]);
+});
