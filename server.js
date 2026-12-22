@@ -353,11 +353,21 @@ app.get('/api/suggest', async (req, res) => {
 });
 
 // ─── 启动 ────────────────────────────────────────────────────────────────
-app.listen(PORT, () => {
-    console.log(`\n🚄 高铁查询服务已启动`);
-    console.log(`   本地访问：http://localhost:${PORT}`);
-    console.log(`   API 示例：http://localhost:${PORT}/api/train/G1\n`);
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`\n🚄 高铁查询服务已启动`);
+        console.log(`   本地访问：http://localhost:${PORT}`);
+        console.log(`   API 示例：http://localhost:${PORT}/api/train/G1\n`);
 
-    // 预热：后台加载站名数据
-    loadStations().catch((e) => console.warn('[预热] 站名加载失败:', e.message));
-});
+        // 预热：后台加载站名数据
+        loadStations().catch((e) => console.warn('[预热] 站名加载失败:', e.message));
+    });
+}
+
+module.exports = {
+    app,
+    formatStops,
+    calcDuration,
+    guessType,
+    MOCK_DATA,
+};
